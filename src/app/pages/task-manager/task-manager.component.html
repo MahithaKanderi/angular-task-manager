@@ -10,66 +10,185 @@
 <section class="stats">
   <div class="stat-card">
     <span class="stat-icon purple">▤</span>
-    <div><p>Total tasks</p><strong>{{ (tasks$ | async)?.length ?? 0 }}</strong></div>
+    <div>
+      <p>Total tasks</p>
+      <strong>{{ (tasks$ | async)?.length ?? 0 }}</strong>
+    </div>
   </div>
+
   <div class="stat-card">
     <span class="stat-icon orange">◷</span>
-    <div><p>Pending</p><strong>{{ (tasks$ | async)?.length ? countPending() : 0 }}</strong></div>
+    <div>
+      <p>Pending</p>
+      <strong>{{ (tasks$ | async)?.length ? countPending() : 0 }}</strong>
+    </div>
   </div>
+
   <div class="stat-card">
     <span class="stat-icon green">✓</span>
-    <div><p>Completed</p><strong>{{ countCompleted() }}</strong></div>
+    <div>
+      <p>Completed</p>
+      <strong>{{ countCompleted() }}</strong>
+    </div>
   </div>
 </section>
 
 <div class="content-grid">
+
   <section class="panel add-panel">
     <div class="panel-heading">
-      <div><p class="eyebrow">MAKE IT HAPPEN</p><h2>Add a new task</h2></div>
+      <div>
+        <p class="eyebrow">MAKE IT HAPPEN</p>
+        <h2>Add a new task</h2>
+      </div>
       <span class="heading-icon">＋</span>
     </div>
+
     <form [formGroup]="taskForm" (ngSubmit)="addTask()">
       <label for="title">Task title <span>*</span></label>
-      <input id="title" type="text" formControlName="title" placeholder="e.g. Finish my assignment">
-      <small class="error" *ngIf="titleControl.touched && titleControl.hasError('required')">Please enter a task title.</small>
-      <small class="error" *ngIf="titleControl.touched && titleControl.hasError('minTitleLength')">Title must contain at least 5 characters.</small>
 
-      <label for="description">Description <small>(optional)</small></label>
-      <textarea id="description" rows="4" formControlName="description" placeholder="Add a few details..."></textarea>
-      <button class="primary-btn" type="submit" [disabled]="isSubmitting">
+      <input
+        id="title"
+        type="text"
+        formControlName="title"
+        placeholder="e.g. Finish my assignment"
+      >
+
+      <small
+        class="error"
+        *ngIf="titleControl.touched && titleControl.hasError('required')"
+      >
+        Please enter a task title.
+      </small>
+
+      <small
+        class="error"
+        *ngIf="titleControl.touched && titleControl.hasError('minTitleLength')"
+      >
+        Title must contain at least 5 characters.
+      </small>
+
+      <label for="description">
+        Description <small>(optional)</small>
+      </label>
+
+      <textarea
+        id="description"
+        rows="4"
+        formControlName="description"
+        placeholder="Add a few details..."
+      ></textarea>
+
+      <button
+        class="primary-btn"
+        type="submit"
+        [disabled]="isSubmitting"
+      >
         {{ isSubmitting ? 'Adding...' : '＋ Add task' }}
       </button>
     </form>
-    <p class="success" *ngIf="successMessage">✓ {{ successMessage }}</p>
-    <p class="error" *ngIf="errorMessage">{{ errorMessage }} <button class="text-btn" type="button" (click)="retry()">Retry</button></p>
+
+    <p class="success" *ngIf="successMessage">
+      ✓ {{ successMessage }}
+    </p>
+
+    <p class="error" *ngIf="errorMessage">
+      {{ errorMessage }}
+      <button class="text-btn" type="button" (click)="retry()">
+        Retry
+      </button>
+    </p>
   </section>
 
   <section class="panel tasks-panel">
     <div class="panel-heading">
-      <div><p class="eyebrow">YOUR TO-DO LIST</p><h2>My tasks</h2></div>
-      <span class="task-count">{{ (tasks$ | async)?.length ?? 0 }} tasks</span>
+      <div>
+        <p class="eyebrow">YOUR TO-DO LIST</p>
+        <h2>My tasks</h2>
+      </div>
+
+      <span class="task-count">
+        {{ (tasks$ | async)?.length ?? 0 }} tasks
+      </span>
     </div>
+
     <div class="filters">
-      <button type="button" [class.selected]="activeStatus === 'all'" (click)="setStatus('all')">All</button>
-      <button type="button" [class.selected]="activeStatus === 'pending'" (click)="setStatus('pending')">Pending</button>
-      <button type="button" [class.selected]="activeStatus === 'completed'" (click)="setStatus('completed')">Completed</button>
+      <button
+        type="button"
+        [class.selected]="activeStatus === 'all'"
+        (click)="setStatus('all')"
+      >
+        All
+      </button>
+
+      <button
+        type="button"
+        [class.selected]="activeStatus === 'pending'"
+        (click)="setStatus('pending')"
+      >
+        Pending
+      </button>
+
+      <button
+        type="button"
+        [class.selected]="activeStatus === 'completed'"
+        (click)="setStatus('completed')"
+      >
+        Completed
+      </button>
     </div>
 
     <div class="task-list" *ngIf="filteredTasks$ | async as tasks">
+
       <article class="task-row" *ngFor="let task of tasks">
-        <button class="check-btn" type="button" [class.checked]="task.completed" (click)="toggleTask(task)" [attr.aria-label]="task.completed ? 'Mark as pending' : 'Mark as completed'">
+
+        <button
+          class="check-btn"
+          type="button"
+          [class.checked]="task.completed"
+          (click)="toggleTask(task)"
+          [attr.aria-label]="task.completed ? 'Mark as pending' : 'Mark as completed'"
+        >
           {{ task.completed ? '✓' : '' }}
         </button>
+
         <div class="task-info">
-          <h3 [class.done]="task.completed">{{ task.title }}</h3>
+          <h3 [class.done]="task.completed">
+            {{ task.title }}
+          </h3>
           <p>{{ task.description }}</p>
         </div>
-        <span class="status" [class.done-status]="task.completed">{{ task.completed ? 'Done' : 'Pending' }}</span>
+
+        <span
+          class="status"
+          [class.done-status]="task.completed"
+        >
+          {{ task.completed ? 'Done' : 'Pending' }}
+        </span>
+
+        <!-- Delete Task Button -->
+        <button
+          type="button"
+          class="delete-btn"
+          (click)="deleteTask(task)"
+          aria-label="Delete task"
+        >
+          Delete
+        </button>
+
       </article>
+
       <div class="empty" *ngIf="tasks.length === 0">
-        <span>✧</span><h3>No tasks here</h3><p>Add a task or choose another filter.</p>
+        <span>✧</span>
+        <h3>No tasks here</h3>
+        <p>Add a task or choose another filter.</p>
       </div>
+
     </div>
-    <p class="api-note">Tasks are loaded from a demo REST API. New tasks are shown here during this session.</p>
+
+    <p class="api-note">
+      Tasks are loaded from a demo REST API. New tasks are shown here during this session.
+    </p>
+
   </section>
 </div>
